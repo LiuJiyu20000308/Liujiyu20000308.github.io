@@ -8,6 +8,12 @@ description: Technical study notes by Jiyu Liu.
 
 <p class="archive-context">These are learning records rather than polished tutorials. Older material is kept because it documents how my technical foundation developed.</p>
 
+<a class="featured-note" href="{{ '/daily/' | relative_url }}">
+  <span>Daily reading</span>
+  <strong>每日一读</strong>
+  <p>从熟悉的问题出发，跨学科学一个新原理，再用三道题检验理解。</p>
+</a>
+
 <a class="featured-note" href="{{ '/technical-notes/duckdb/' | relative_url }}">
   <span>Featured series</span>
   <strong>DuckDB 查询引擎源码笔记</strong>

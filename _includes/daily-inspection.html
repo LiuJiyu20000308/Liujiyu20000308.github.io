@@ -1,0 +1,26 @@
+<div id="duration-lab" style="margin:1.5rem 0;padding:1.1rem;background:var(--soft);border:1px solid var(--line);border-radius:8px">
+  <label for="duration-input">第十个请求用时 <strong id="duration-value">9</strong> 秒</label>
+  <input type="range" id="duration-input" min="1" max="36" value="9" step="1" style="width:100%;accent-color:var(--hero);margin:1rem 0" />
+  <div style="display:flex;justify-content:space-between;gap:.5em">按请求抽样 <strong>10%</strong></div>
+  <div aria-hidden="true" style="background:#c9d9ea;border-radius:3px;overflow:hidden;margin:.35rem 0 1rem"><div style="height:14px;width:10%;background:var(--hero)"></div></div>
+  <div style="display:flex;justify-content:space-between;gap:.5em">按时间抽样 <strong id="duration-share">50%</strong></div>
+  <div aria-hidden="true" style="background:#c9d9ea;border-radius:3px;overflow:hidden;margin:.35rem 0 1rem"><div id="duration-fill" style="height:14px;width:50%;background:var(--hero)"></div></div>
+  <div style="font-size:.9em;color:var(--muted)">深绿色表示第十个请求，浅蓝色表示其余九个。每个短请求固定用时 1 秒。</div>
+  <noscript>关闭脚本时显示初始值。第十个请求耗时为 t 秒时，按时间抽中的概率为 t / (9 + t)。</noscript>
+</div>
+<script>
+(function () {
+  const input = document.getElementById('duration-input');
+  function updateShare() {
+    const seconds = Number(input.value);
+    const share = 100 * seconds / (9 + seconds);
+    const label = Number(share.toFixed(1)) + '%';
+    document.getElementById('duration-value').textContent = seconds;
+    document.getElementById('duration-share').textContent = label;
+    document.getElementById('duration-fill').style.width = share + '%';
+    input.setAttribute('aria-valuetext', seconds + ' 秒，按时间抽中概率 ' + label);
+  }
+  input.addEventListener('input', updateShare);
+  updateShare();
+})();
+</script>

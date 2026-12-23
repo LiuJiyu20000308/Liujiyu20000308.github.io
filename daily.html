@@ -1,0 +1,32 @@
+---
+layout: page
+title: 每日一读
+permalink: /daily/
+lang: zh-CN
+intro: 从一个熟悉的问题出发，试着推导一个新结论。每篇末尾有三道自测题。
+description: 跨学科的中文学习笔记，含推导、参考资料与自测。
+---
+
+{% assign readings = site.posts | where: "series", "daily" %}
+{% assign latest = readings | first %}
+{% if latest %}
+<a class="featured-note" href="{{ latest.url | relative_url }}">
+  <span>最新一篇 · {{ latest.date | date: "%Y.%m.%d" }}</span>
+  <strong>{{ latest.title | escape }}</strong>
+  <p>{{ latest.description | escape }}</p>
+</a>
+{% endif %}
+{% if readings.size > 1 %}
+<h2>往期文章</h2>
+<div class="notes-list">
+  {% for post in readings offset:1 %}
+    <article class="note-row">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+      <div>
+        <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+        <p>{{ post.tags | join: ' · ' | escape }}</p>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endif %}
