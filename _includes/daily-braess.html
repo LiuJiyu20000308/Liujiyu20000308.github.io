@@ -1,0 +1,57 @@
+<div id="braess-lab" style="background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:1.4rem 0;padding:1rem">
+  <label for="braess-input">走捷径的车流占比　<strong id="braess-share">0%</strong></label>
+  <input id="braess-input" type="range" min="0" max="100" value="0" step="0.5" style="display:block;width:100%;margin:1rem 0;accent-color:var(--hero)" />
+  <svg viewBox="0 0 340 202" width="100%" style="display:block;max-width:500px;margin:auto" role="img" aria-label="从左侧 S 到右侧 T。上路经过 A，下路经过 B。中间捷径从 A 单向通往 B。蓝色两段随车流增加而变慢。">
+    <defs>
+      <marker id="braess-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#50657b"/></marker>
+    </defs>
+    <g stroke-width="2.6" fill="none" marker-end="url(#braess-arrow)">
+      <path d="M41 93L151 37" stroke="#1f65b5"/>
+      <path d="M188 36L298 92" stroke="#8393a1"/>
+      <path d="M41 109L151 165" stroke="#8393a1"/>
+      <path d="M188 166L298 110" stroke="#1f65b5"/>
+      <path d="M170 48L170 151" stroke="#087863"/>
+    </g>
+    <g fill="#172f43"><circle cx="23" cy="101" r="17"/><circle cx="317" cy="101" r="17"/><circle cx="170" cy="27" r="17"/><circle cx="170" cy="175" r="17"/></g>
+    <g fill="white" font-size="15" text-anchor="middle" font-weight="600"><text x="23" y="106">S</text><text x="317" y="106">T</text><text x="170" y="32">A</text><text x="170" y="180">B</text></g>
+    <g text-anchor="middle" font-size="14" font-weight="600">
+      <text x="72" y="42" fill="#164c87" id="braess-top">20 分钟</text>
+      <text x="268" y="42" fill="#485666">45 分钟</text>
+      <text x="72" y="171" fill="#485666">45 分钟</text>
+      <text x="268" y="171" fill="#164c87" id="braess-bottom">20 分钟</text>
+      <text x="210" y="105" fill="#086956">0 分钟</text>
+    </g>
+  </svg>
+  <div style="font-size:.88em;color:var(--muted);text-align:center;margin-bottom:1rem" id="braess-split">上路 2000 辆 · 捷径 0 辆 · 下路 2000 辆</div>
+  <div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+    <span>走原路 <strong id="braess-old">65</strong> 分</span>
+    <span>走捷径 <strong id="braess-new">40</strong> 分</span>
+    <span style="color:var(--hero)">全体平均 <strong id="braess-mean">65</strong> 分</span>
+  </div>
+  <div style="font-size:.85em;color:var(--muted);margin-top:.7rem">用时按当前流量计算。即使某条路线暂时没人走，也会显示它的预计用时。</div>
+</div>
+<script>
+(function () {
+  const el = name => document.getElementById('braess-' + name);
+  const slider = el('input');
+  const fmt = x => Number(x.toFixed(4));
+  function update() {
+    const p = Number(slider.value) / 100;
+    const shortcut = Math.round(4000 * p);
+    const side = (4000 - shortcut) / 2;
+    const slow = (side + shortcut) / 100;
+    const oldTime = slow + 45;
+    const newTime = slow * 2;
+    const mean = fmt((1 - p) * oldTime + p * newTime);
+    el('share').textContent = slider.value + '%';
+    el('top').textContent = el('bottom').textContent = fmt(slow) + ' 分钟';
+    el('split').textContent = '上路 ' + side + ' 辆 · 捷径 ' + shortcut + ' 辆 · 下路 ' + side + ' 辆';
+    el('old').textContent = fmt(oldTime);
+    el('new').textContent = fmt(newTime);
+    el('mean').textContent = mean;
+    slider.setAttribute('aria-valuetext', slider.value + '%，原路 ' + fmt(oldTime) + ' 分钟，捷径 ' + fmt(newTime) + ' 分钟，全体平均 ' + mean + ' 分钟');
+  }
+  slider.addEventListener('input', update);
+  update();
+})();
+</script>
