@@ -14,6 +14,12 @@ description: Technical study notes by Jiyu Liu.
   <p>从熟悉的问题出发，跨学科学一个新原理，再用三道题检验理解。</p>
 </a>
 
+<a class="featured-note" href="{{ '/trading-system/' | relative_url }}">
+  <span>12-week series</span>
+  <strong>从一笔委托开始学 C++ 交易系统开发</strong>
+  <p>12 周从零搭建本地可复现的 A 股 C++20 交易系统：多证券账本、OMS 状态机、风控、网络协议与断线对账。</p>
+</a>
+
 <a class="featured-note" href="{{ '/technical-notes/duckdb/' | relative_url }}">
   <span>Featured series</span>
   <strong>DuckDB 查询引擎源码笔记</strong>
