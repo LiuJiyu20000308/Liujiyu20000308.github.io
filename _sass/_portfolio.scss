@@ -919,6 +919,16 @@ h4 {
   font-size: .78rem;
 }
 
+@media (min-width: 761px) and (max-width: 940px) {
+  .header-inner {
+    gap: 1rem;
+  }
+
+  .site-nav {
+    gap: .8rem;
+  }
+}
+
 @media (max-width: 760px) {
   .shell {
     width: min(100% - 30px, 1040px);
