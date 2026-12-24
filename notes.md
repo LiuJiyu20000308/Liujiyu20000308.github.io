@@ -6,25 +6,30 @@ intro: Notes on C++, systems, algorithms, probability, and quantitative foundati
 description: Technical study notes by Jiyu Liu.
 ---
 
+<nav class="notes-series" aria-label="Note series">
+  <a href="{{ '/trading-system/' | relative_url }}">
+    <strong>Trading System</strong>
+    <span lang="zh-CN">C++ 交易系统开发 · 12 周实验记录</span>
+  </a>
+  <a href="{{ '/deep-learning/' | relative_url }}">
+    <strong>Deep Learning</strong>
+    <span lang="zh-CN">从神经网络到 Transformer · PyTorch 实践</span>
+  </a>
+  <a href="{{ '/vllm/' | relative_url }}">
+    <strong>vLLM</strong>
+    <span lang="zh-CN">从 KV Cache 到高吞吐推理服务</span>
+  </a>
+  <a href="{{ '/technical-notes/duckdb/' | relative_url }}">
+    <strong>DuckDB</strong>
+    <span lang="zh-CN">查询引擎源码 · 从 Binder 到向量化执行</span>
+  </a>
+  <a href="{{ '/daily/' | relative_url }}">
+    <strong>Daily Reading</strong>
+    <span lang="zh-CN">每日一读 · 跨学科笔记与三道自测题</span>
+  </a>
+</nav>
+
 <p class="archive-context">These are learning records rather than polished tutorials. Older material is kept because it documents how my technical foundation developed.</p>
-
-<a class="featured-note" href="{{ '/daily/' | relative_url }}">
-  <span>Daily reading</span>
-  <strong>每日一读</strong>
-  <p>从熟悉的问题出发，跨学科学一个新原理，再用三道题检验理解。</p>
-</a>
-
-<a class="featured-note" href="{{ '/trading-system/' | relative_url }}">
-  <span>12-week series</span>
-  <strong>从一笔委托开始学 C++ 交易系统开发</strong>
-  <p>12 周从零搭建本地可复现的 A 股 C++20 交易系统：多证券账本、OMS 状态机、风控、网络协议与断线对账。</p>
-</a>
-
-<a class="featured-note" href="{{ '/technical-notes/duckdb/' | relative_url }}">
-  <span>Featured series</span>
-  <strong>DuckDB 查询引擎源码笔记</strong>
-  <p>8 个章节：Binder、优化器、向量化执行、Pipeline 调度、核心算子、内存管理与性能诊断。</p>
-</a>
 
 <div class="notes-list">
   {% assign visible_posts = site.posts | where_exp: 'post', 'post.portfolio_hidden != true' %}
