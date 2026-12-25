@@ -1,0 +1,43 @@
+<div id="shard-lab" hidden style="border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:1rem;margin:1.5rem 0">
+  <label for="shard-group">每组同时超时的分片数　<strong id="shard-count">10</strong></label>
+  <input type="range" id="shard-group" min="0" max="8" step="1" value="4" style="display:block;margin:.7rem 0;width:100%;accent-color:var(--hero)" />
+  <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:.83em">
+    <span>1 个 · 分散</span><span>100 个 · 集中</span>
+  </div>
+  <div id="shard-grid" aria-hidden="true" style="max-width:365px;margin:1.1rem auto;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px"></div>
+  <div style="text-align:center;font-size:.85em;color:var(--muted)">每格是一条查询。深色格中的数字是该查询超时的分片数，浅色格表示全部按时。</div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-around;gap:.8rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem">
+    <span>分片调用超时率 <strong>1%</strong></span>
+    <span>整条查询超时率 <strong id="shard-rate" style="color:var(--hero)">10%</strong></span>
+  </div>
+  <div id="shard-math" role="status" style="margin-top:.55rem;text-align:center;font-size:.95em"></div>
+</div>
+<script>
+(function () {
+  const byId = id => document.getElementById('shard-' + id);
+  const steps = [1, 2, 4, 5, 10, 20, 25, 50, 100];
+  const slider = byId('group');
+  const cells = Array.from({ length: 100 }, () => {
+    const cell = document.createElement('span');
+    cell.style.cssText = 'display:grid;place-items:center;aspect-ratio:1;border-radius:3px;color:white;font-size:clamp(10px,2.8vw,13px);font-weight:600';
+    byId('grid').appendChild(cell);
+    return cell;
+  });
+  function show() {
+    const size = steps[Number(slider.value)];
+    const hit = 100 / size;
+    cells.forEach((cell, i) => {
+      const late = i < hit;
+      cell.textContent = late ? String(size) : '';
+      cell.style.backgroundColor = late ? '#116554' : '#dce4e9';
+    });
+    byId('count').textContent = size;
+    byId('rate').textContent = hit + '%';
+    byId('math').textContent = '100 次超时 ÷ 每条 ' + size + ' 次 = ' + hit + ' 条超时查询';
+    slider.setAttribute('aria-valuetext', '每组 ' + size + ' 个分片，查询超时率 ' + hit + '%');
+  }
+  slider.addEventListener('input', show);
+  show();
+  byId('lab').hidden = false;
+})();
+</script>
