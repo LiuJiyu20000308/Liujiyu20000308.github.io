@@ -1,0 +1,74 @@
+<div id="resize-demo" hidden style="margin:1.5rem 0;padding:1rem;border:1px solid var(--line);background:var(--soft);border-radius:10px">
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+    <button type="button" id="resize-add">插入 1 个</button>
+    <button type="button" id="resize-pop">删除 1 个</button>
+    <button type="button" id="resize-loop">插入再删除 × 10</button>
+    <button type="button" id="resize-reset">重置</button>
+  </div>
+  <div id="resize-info" aria-live="polite" aria-atomic="true">
+    <p id="resize-summary"></p>
+    <strong>甲 · 半满时缩容</strong>
+    <div id="resize-a" aria-hidden="true"></div>
+    <div id="resize-a-stats"></div>
+    <br />
+    <strong>乙 · 四分之一满时缩容</strong>
+    <div id="resize-b" aria-hidden="true"></div>
+    <div id="resize-b-stats"></div>
+  </div>
+  <p style="font-size:.85em;color:var(--muted);margin:1rem 0 0">深绿格是已有元素，浅色格是空位。为便于观察，演示最多放 16 个元素，最小容量为 4。</p>
+</div>
+<script>
+(function () {
+  const get = key => document.getElementById('resize-' + key);
+  const policies = [{id:'a', factor:2}, {id:'b', factor:4}];
+  let size, steps;
+  function reset() {
+    size = 8;
+    steps = 0;
+    policies.forEach(p => { p.capacity = 8; p.moves = 0; });
+  }
+  function change(delta) {
+    const next = size + delta;
+    if (next < 0 || next > 16) return;
+    for (const p of policies) {
+      if (delta > 0 && size === p.capacity) {
+        p.capacity *= 2;
+        p.moves += size;
+      } else if (delta < 0 && p.capacity > 4 && next * p.factor <= p.capacity) {
+        p.capacity /= 2;
+        p.moves += next;
+      }
+    }
+    size = next;
+    steps += 1;
+  }
+  function draw() {
+    get('summary').textContent = '已操作 ' + steps + ' 次，当前有 ' + size + ' 个元素。';
+    for (const p of policies) {
+      const row = get(p.id);
+      row.style.cssText = 'display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:.5rem 0';
+      row.replaceChildren();
+      for (let i = 0; i < p.capacity; i++) {
+        const cell = document.createElement('span');
+        cell.style.cssText = 'height:22px;border-radius:2px;background:' + (i < size ? '#116554' : '#ccdbe3');
+        row.appendChild(cell);
+      }
+      get(p.id + '-stats').textContent = '容量 ' + p.capacity + ' · 累计搬运 ' + p.moves + ' 个元素';
+    }
+    get('add').disabled = get('loop').disabled = size === 16;
+    get('pop').disabled = size === 0;
+  }
+  const actions = {
+    add: () => change(1), pop: () => change(-1), reset,
+    loop: () => { for (let k = 0; k < 10; k++) { change(1); change(-1); } }
+  };
+  for (const [key, action] of Object.entries(actions)) {
+    const button = get(key);
+    button.style.cssText = 'background:white;color:var(--accent-dark);border:1px solid #9db4c4;border-radius:5px;padding:.55rem .7rem;font:inherit;cursor:pointer';
+    button.addEventListener('click', () => { action(); draw(); });
+  }
+  reset();
+  draw();
+  get('demo').hidden = false;
+})();
+</script>
