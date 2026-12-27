@@ -1,0 +1,62 @@
+<div id="retest-lab" style="padding:1rem;margin:1.4rem 0;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+  <div id="retest-controls" hidden>
+    <label for="retest-pick" style="font-weight:600">选择要比较的查询</label>
+    <select id="retest-pick" style="display:block;width:100%;padding:.5rem;margin:.5rem 0;border:1px solid #8697a4;border-radius:5px;background:white;font:inherit;color:var(--text)">
+      <option value="all">全部查询</option>
+      <option value="firstSlow">第一轮最慢的两条</option>
+      <option value="firstFast">第一轮最快的两条</option>
+      <option value="lastSlow">第二轮最慢的两条</option>
+      <option value="baseSlow">长期均值最高的四条</option>
+    </select>
+  </div>
+  <table style="display:table;width:100%;margin:.9rem 0;font-size:.9em;text-align:center;font-variant-numeric:tabular-nums">
+    <caption style="text-align:left;margin-bottom:.4rem">8 种等可能的情形 · 单位为毫秒</caption>
+    <thead><tr><th scope="col">编号</th><th scope="col">长期均值</th><th scope="col">第一轮</th><th scope="col">第二轮</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>90</td><td>80</td><td>80</td></tr>
+      <tr><th scope="row">B</th><td>90</td><td>80</td><td>100</td></tr>
+      <tr><th scope="row">C</th><td>90</td><td>100</td><td>80</td></tr>
+      <tr><th scope="row">D</th><td>90</td><td>100</td><td>100</td></tr>
+      <tr><th scope="row">E</th><td>110</td><td>100</td><td>100</td></tr>
+      <tr><th scope="row">F</th><td>110</td><td>100</td><td>120</td></tr>
+      <tr><th scope="row">G</th><td>110</td><td>120</td><td>100</td></tr>
+      <tr><th scope="row">H</th><td>110</td><td>120</td><td>120</td></tr>
+    </tbody>
+  </table>
+  <div id="retest-result" role="status" aria-atomic="true" style="line-height:1.7;color:var(--hero);font-weight:600"></div>
+</div>
+<script>
+(function () {
+  const lab = document.getElementById('retest-lab');
+  const pick = lab.querySelector('select');
+  const rows = Array.from(lab.querySelectorAll('tbody tr'), tr => ({
+    tr, id: tr.cells[0].textContent,
+    base: Number(tr.cells[1].textContent),
+    first: Number(tr.cells[2].textContent),
+    last: Number(tr.cells[3].textContent)
+  }));
+  const filters = {
+    all: () => true,
+    firstSlow: row => row.first === 120,
+    firstFast: row => row.first === 80,
+    lastSlow: row => row.last === 120,
+    baseSlow: row => row.base === 110
+  };
+  function update() {
+    const selected = rows.filter(filters[pick.value]);
+    for (const row of rows) {
+      const on = selected.includes(row);
+      row.tr.style.backgroundColor = on ? '#d8eee6' : 'transparent';
+      row.tr.style.color = on ? '#083c35' : '#5d6975';
+    }
+    const mean = key => selected.reduce((sum, item) => sum + item[key], 0) / selected.length;
+    const change = mean('last') - mean('first');
+    const label = selected.length === rows.length ? '全部' : selected.map(item => item.id).join('、');
+    const diff = change === 0 ? '平均耗时不变' : '平均耗时' + (change > 0 ? '增加' : '减少') + Math.abs(change) + ' 毫秒';
+    lab.querySelector('#retest-result').textContent = label + '　' + mean('first') + ' → ' + mean('last') + ' 毫秒，' + diff + '。';
+  }
+  pick.addEventListener('change', update);
+  update();
+  lab.querySelector('#retest-controls').hidden = false;
+})();
+</script>
