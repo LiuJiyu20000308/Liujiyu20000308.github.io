@@ -1,0 +1,65 @@
+<div id="sampling-lab" hidden style="margin:1.5rem 0;padding:1rem;border:1px solid var(--line);background:var(--soft);border-radius:10px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+    <label for="sampling-rate">每秒采样 <strong id="sampling-number">10</strong> 次</label>
+    <label style="cursor:pointer"><input id="sampling-reveal" type="checkbox" style="accent-color:#096354" /> 显示真实波形</label>
+  </div>
+  <input id="sampling-rate" type="range" min="8" max="24" step="1" value="10" style="width:100%;margin:.9rem 0;accent-color:#096354" />
+  <svg viewBox="0 0 480 222" width="100%" role="img" aria-labelledby="sampling-caption" style="display:block;background:white;border-radius:6px">
+    <title id="sampling-caption">一秒内的采样读数与候选波形</title>
+    <g stroke="#d7e1e6" fill="none">
+      <path d="M42 28H462M42 103H462M42 178H462M42 28V178M252 28V178M462 28V178"/>
+    </g>
+    <g font-size="14" fill="#465a69" text-anchor="middle">
+      <text x="19" y="33">80</text><text x="19" y="108">50</text><text x="19" y="183">20</text>
+      <text x="42" y="205">0</text><text x="252" y="205">0.5 秒</text><text x="451" y="205">1 秒</text>
+    </g>
+    <path id="sampling-real" stroke="#087666" stroke-width="2.5" fill="none"/>
+    <path id="sampling-fit" stroke="#b34d16" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/>
+    <g id="sampling-dots" fill="#172e49" stroke="white" stroke-width="1.3"></g>
+  </svg>
+  <p style="margin:.65rem 0;font-size:.9em"><strong style="color:#172e49">● 采样点</strong>　<span style="color:#963a0d">┄ 低频候选</span>　<span style="color:#096354">━ 真实波形</span></p>
+  <div role="status" id="sampling-status" style="font-size:.95em;line-height:1.6"></div>
+</div>
+<script>
+(function () {
+  const get = key => document.getElementById('sampling-' + key);
+  const rate = get('rate');
+  const reveal = get('reveal');
+  const value = (freq, t) => 50 + 30 * Math.cos(2 * Math.PI * freq * t);
+  const y = v => 28 + (80 - v) * 2.5;
+  function path(freq) {
+    const points = [];
+    for (let i = 0; i <= 900; i++) {
+      const t = i / 900;
+      points.push((i ? 'L' : 'M') + (42 + 420 * t).toFixed(2) + ' ' + y(value(freq, t)).toFixed(2));
+    }
+    return points.join(' ');
+  }
+  get('real').setAttribute('d', path(9));
+  function update() {
+    const fs = Number(rate.value);
+    const alias = Math.abs(9 - Math.round(9 / fs) * fs);
+    get('number').textContent = fs;
+    get('real').setAttribute('visibility', reveal.checked ? 'visible' : 'hidden');
+    get('fit').setAttribute('d', path(alias));
+    const dots = get('dots');
+    dots.replaceChildren();
+    for (let n = 0; n <= fs; n++) {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', 42 + 420 * n / fs);
+      dot.setAttribute('cy', y(value(9, n / fs)));
+      dot.setAttribute('r', 4.6);
+      dots.appendChild(dot);
+    }
+    const info = alias === 0 ? '所有采样点都等于 80，恒定读数也能解释这组点。' :
+      '一条 ' + alias + ' Hz 的余弦曲线能穿过所有采样点。';
+    const extra = !reveal.checked ? '' : alias === 9 ? '此时两条曲线重合。' : '真实信号始终为 9 Hz。';
+    get('status').textContent = info + extra;
+    get('caption').textContent = '每秒采样 ' + fs + ' 次。' + info + extra;
+  }
+  rate.addEventListener('input', update);
+  reveal.addEventListener('change', update);
+  update();
+  get('lab').hidden = false;
+})();
+</script>
