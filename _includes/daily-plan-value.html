@@ -1,0 +1,62 @@
+<div id="plan-value" hidden style="margin:1.5rem 0;padding:1rem;border:1px solid var(--line);background:var(--soft);border-radius:10px">
+  <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem">
+    <button type="button" id="plan-constant">甲 · 全猜少</button>
+    <button type="button" id="plan-model">乙 · 两类各对 80%</button>
+    <button type="button" id="plan-weak">两类各对 60%</button>
+    <button type="button" id="plan-perfect">全部猜对</button>
+  </div>
+  <label for="plan-hits">20 条大查询中，正确报大的有 <strong id="plan-hit-count">16</strong> 条</label>
+  <input id="plan-hits" type="range" min="0" max="20" value="16" step="1" style="width:100%;accent-color:#096354;margin:.5rem 0 .9rem"/>
+  <label for="plan-errors">80 条小查询中，误报大的有 <strong id="plan-error-count">16</strong> 条</label>
+  <input id="plan-errors" type="range" min="0" max="80" value="16" step="1" style="width:100%;accent-color:#096354;margin:.5rem 0 .9rem"/>
+  <label for="plan-cost">每次预测耗时 <strong id="plan-cost-label">7</strong> 毫秒</label>
+  <input id="plan-cost" type="range" min="0" max="15" value="7" step="0.1" style="width:100%;accent-color:#096354;margin:.5rem 0 .8rem"/>
+  <div style="display:grid;gap:.45rem;font-size:.93em;line-height:1.6">
+    <div id="plan-big"></div>
+    <div id="plan-small"></div>
+    <div id="plan-score" style="padding-top:.6rem;border-top:1px solid var(--line)"></div>
+    <strong role="status" id="plan-choice" style="color:var(--hero)"></strong>
+  </div>
+</div>
+<script>
+(function () {
+  const el = name => document.getElementById('plan-' + name);
+  const fmt = value => Number(value.toFixed(1));
+  function group(id, name, big, small) {
+    const count = big + small;
+    const index = 110 * big + 10 * small;
+    const scan = 40 * count;
+    const policy = index === scan ? '两种计划等价' : index < scan ? '走索引' : '全表扫描';
+    el(id).textContent = name + (count ? '组共 ' + count + ' 条，其中 ' + big + ' 条真大，' + policy + '。' : '组没有查询。');
+    return Math.min(index, scan);
+  }
+  function update() {
+    const hits = Number(el('hits').value);
+    const errors = Number(el('errors').value);
+    const cost = Number(el('cost').value);
+    el('hit-count').textContent = hits;
+    el('error-count').textContent = errors;
+    el('cost-label').textContent = cost;
+    const yes = group('big', '报大', hits, errors);
+    const no = group('small', '报小', 20 - hits, 80 - errors);
+    const gross = 3000 - yes - no;
+    const total = yes + no + Math.round(cost * 100);
+    el('score').textContent = '准确率 ' + (hits + 80 - errors) + '% · 信息价值 ' + fmt(gross / 100) + ' 毫秒/条';
+    const verdict = total === 3000 ? '与不预测持平' : total < 3000 ? '比不预测快 ' + fmt((3000 - total) / 100) + ' 毫秒' : '比不预测慢 ' + fmt((total - 3000) / 100) + ' 毫秒';
+    el('choice').textContent = '计入预测后平均 ' + fmt(total / 100) + ' 毫秒，' + verdict + '。';
+  }
+  const presets = {constant:[0,0], model:[16,16], weak:[12,32], perfect:[20,0]};
+  for (const [id, pair] of Object.entries(presets)) {
+    const btn = el(id);
+    btn.style.cssText = 'cursor:pointer;background:white;border:1px solid #9db4c4;color:#164c87;border-radius:5px;padding:.5rem .65rem;font:inherit;font-size:.9em';
+    btn.addEventListener('click', () => {
+      el('hits').value = pair[0];
+      el('errors').value = pair[1];
+      update();
+    });
+  }
+  ['hits','errors','cost'].forEach(name => el(name).addEventListener('input', update));
+  update();
+  document.getElementById('plan-value').hidden = false;
+})();
+</script>
