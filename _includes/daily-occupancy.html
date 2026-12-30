@@ -1,0 +1,62 @@
+<div id="occupancy-lab" hidden style="background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:1.4rem 0">
+  <label for="occupancy-limit">从第 0 秒看到第 <strong id="occupancy-t">8</strong> 秒</label>
+  <input id="occupancy-limit" type="range" min="2" max="8" value="8" step="1" style="display:block;accent-color:#086457;width:100%;margin:.8rem 0 1rem" />
+  <div id="occupancy-grid" aria-hidden="true" style="display:grid;grid-template-columns:2.2em repeat(8,minmax(0,1fr)) 2.1em;gap:3px;text-align:center;font-size:clamp(11px,2.7vw,14px);font-variant-numeric:tabular-nums"></div>
+  <p style="color:var(--muted);font-size:.85em;margin:.9rem 0">列头是每秒的起点，末列是各请求在窗口内的秒数。<strong style="color:#086457">绿色</strong>表示请求已在窗口内完成，<strong style="color:#9b450c">橙色</strong>表示到截止时仍未完成。浅灰格在观察范围外。</p>
+  <div style="border-top:1px solid var(--line);padding-top:.75rem;line-height:1.75" role="status" aria-atomic="true">
+    <div id="occupancy-area"></div>
+    <strong id="occupancy-avg"></strong>
+    <div id="occupancy-done"></div>
+  </div>
+</div>
+<script>
+(function () {
+  const el = key => document.getElementById('occupancy-' + key);
+  const jobs = [['A',1,5], ['B',2,4], ['C',3,7], ['D',5,7]];
+  const grid = el('grid');
+  const slider = el('limit');
+  const fmt = n => Number(n.toFixed(3));
+  function cell(label, bg, color) {
+    const block = document.createElement('div');
+    block.style.cssText = 'height:2.2em;line-height:2.2em;border-radius:3px;font-weight:600';
+    block.style.backgroundColor = bg || 'transparent';
+    block.style.color = color || '#28435a';
+    block.textContent = label;
+    grid.appendChild(block);
+  }
+  function draw() {
+    const end = Number(slider.value);
+    const counts = Array(8).fill(0);
+    let finished = 0, pending = 0;
+    el('t').textContent = end;
+    grid.replaceChildren();
+    cell('秒');
+    for (let i=0; i<8; i++) cell(i, null, i<end ? '#28435a' : '#7d8996');
+    cell('合计');
+    for (const [id, start, stop] of jobs) {
+      cell(id);
+      let length = 0;
+      for (let i=0; i<8; i++) {
+        const present = i<end && start<=i && i<stop;
+        if (present) { length++; counts[i]++; }
+        const color = present ? (stop<=end ? '#086457' : '#ad4c0d') : (i<end ? '#fff' : '#d9e0e6');
+        cell(present ? '1' : '', color, '#fff');
+      }
+      cell(length);
+      if (stop<=end) finished += length;
+      else pending += length;
+    }
+    cell('并发');
+    counts.forEach((n,i) => cell(i<end ? n : '·'));
+    const area = finished + pending;
+    cell(area, '#d5eae5');
+    el('area').textContent = '已完成 ' + finished + ' 格 + 未完成 ' + pending + ' 格 = ' + area + ' 请求·秒';
+    el('avg').textContent = '实际平均在途数 ' + area + ' ÷ ' + end + ' = ' + fmt(area/end);
+    el('done').textContent = '只数已完成请求的贡献为 ' + finished + ' ÷ ' + end + ' = ' + fmt(finished/end);
+    slider.setAttribute('aria-valuetext', '第 ' + end + ' 秒，平均在途数 ' + fmt(area/end));
+  }
+  slider.addEventListener('input', draw);
+  draw();
+  el('lab').hidden = false;
+})();
+</script>
