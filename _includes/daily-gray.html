@@ -1,0 +1,82 @@
+<div id="gray-lab" hidden style="padding:1rem;margin:1.4rem 0;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+  <label for="gray-position">跨越的相邻位置　<strong id="gray-edge"></strong></label>
+  <input type="range" min="0" max="15" step="1" value="7" id="gray-position" style="accent-color:#096354;width:100%;margin:.7rem 0 1rem"/>
+  <div style="font-size:.88em;margin-bottom:.65rem">点击每位的按钮，选择它读到旧值还是新值。左边是最高位。</div>
+  <div id="gray-panel" style="display:grid;grid-template-columns:5em repeat(4,minmax(0,1fr));gap:.35rem;align-items:center;text-align:center;font-size:clamp(13px,3.4vw,16px)">
+    <span>传感器</span>
+    <button type="button" id="gray-bit3" aria-label="最高位取新值"></button>
+    <button type="button" id="gray-bit2" aria-label="从左第二位取新值"></button>
+    <button type="button" id="gray-bit1" aria-label="从左第三位取新值"></button>
+    <button type="button" id="gray-bit0" aria-label="最低位取新值"></button>
+  </div>
+  <div id="gray-output" role="status" aria-atomic="true" style="padding:.8rem 0;margin:.8rem 0;border-block:1px solid var(--line);line-height:1.9;font-variant-numeric:tabular-nums"></div>
+  <div style="display:flex;gap:.5em;flex-wrap:wrap">
+    <button type="button" id="gray-old">全取旧值</button>
+    <button type="button" id="gray-new">全取新值</button>
+    <button type="button" id="gray-reset">回到 7 → 8</button>
+  </div>
+</div>
+<script>
+(function () {
+  const el = key => document.getElementById('gray-' + key);
+  const slider = el('position');
+  const panel = el('panel');
+  const bits = [3, 2, 1, 0];
+  const encode = n => n ^ (n >> 1);
+  function decode(word) {
+    let n = 0;
+    for (let g = word; g; g >>= 1) n ^= g;
+    return n;
+  }
+  let mask = 8;
+  const lines = ['普通二进制','格雷码'].map(label => {
+    const name = document.createElement('span');
+    name.textContent = label;
+    panel.appendChild(name);
+    return bits.map(() => {
+      const box = document.createElement('span');
+      box.style.cssText = 'padding:.45rem 0;font:600 1.15em monospace;border-radius:4px';
+      panel.appendChild(box);
+      return box;
+    });
+  });
+  function draw() {
+    const a = Number(slider.value), b = (a + 1) % 16;
+    el('edge').textContent = a + ' → ' + b;
+    slider.setAttribute('aria-valuetext', a + ' 到 ' + b);
+    bits.forEach(bit => {
+      const button = el('bit' + bit);
+      const fresh = Boolean(mask & (1 << bit));
+      button.textContent = fresh ? '新' : '旧';
+      button.setAttribute('aria-pressed', String(fresh));
+      button.style.background = fresh ? '#086457' : '#fff';
+      button.style.color = fresh ? '#fff' : '#274354';
+    });
+    const messages = [[a,b],[encode(a),encode(b)]].map(([old,next], row) => {
+      const mixed = (old & ~mask) | (next & mask);
+      const pos = row ? decode(mixed) : mixed;
+      bits.forEach((bit,i) => {
+        const box = lines[row][i];
+        box.textContent = (mixed >> bit) & 1;
+        box.style.background = (mask & (1 << bit)) ? '#cdece3' : '#e1e8ef';
+      });
+      return (row ? '格雷码' : '普通二进制') + '读到 ' + mixed.toString(2).padStart(4,'0') +
+        '，解码为第 ' + pos + ' 格' + (pos === a ? '（旧位置）' : pos === b ? '（新位置）' : '（误读到其他位置）');
+    });
+    el('output').textContent = messages.join('。\n');
+    el('output').style.whiteSpace = 'pre-line';
+  }
+  function bind(key, action) {
+    const btn = el(key);
+    btn.style.cssText = 'border:1px solid #97b1bc;border-radius:5px;cursor:pointer;font:inherit;padding:.5rem .35rem;background:white;color:var(--hero)';
+    btn.addEventListener('click', () => { action(); draw(); });
+  }
+  bits.forEach(bit => bind('bit' + bit, () => { mask ^= 1 << bit; }));
+  bind('old', () => { mask = 0; });
+  bind('new', () => { mask = 15; });
+  bind('reset', () => { mask = 8; slider.value = 7; });
+  slider.addEventListener('input', draw);
+  draw();
+  el('lab').hidden = false;
+})();
+</script>
