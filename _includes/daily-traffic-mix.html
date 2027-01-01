@@ -1,0 +1,67 @@
+<div id="mix-lab" hidden style="margin:1.5rem 0;padding:1rem;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+  <label for="mix-share">新版每 100 条里有 <strong id="mix-long">70</strong> 条长请求</label>
+  <input id="mix-share" type="range" min="0" max="100" step="1" value="70" style="display:block;width:100%;accent-color:#086457;margin:.7rem 0" />
+  <label style="display:block;margin:.4rem 0 1rem;cursor:pointer"><input type="checkbox" id="mix-tied" style="accent-color:#086457" /> 让旧版也使用相同的长请求占比</label>
+  <svg viewBox="0 0 400 275" width="100%" role="img" aria-labelledby="mix-caption" style="display:block;background:white;border-radius:5px">
+    <title id="mix-caption">两版平均首 token 耗时随长请求占比变化</title>
+    <g stroke="#dbe3e9" fill="none">
+      <path d="M48 30H368M48 70H368M48 110H368M48 150H368M48 190H368M48 230H368"/>
+      <path d="M48 30V230M128 30V230M208 30V230M288 30V230M368 30V230"/>
+    </g>
+    <g font-size="13" fill="#445969" text-anchor="end">
+      <text x="38" y="34">500</text><text x="38" y="74">400</text><text x="38" y="114">300</text><text x="38" y="154">200</text><text x="38" y="194">100</text><text x="38" y="234">0</text>
+    </g>
+    <g font-size="13" fill="#445969" text-anchor="middle">
+      <text x="43" y="17">毫秒</text>
+      <text x="48" y="247">0%</text><text x="128" y="247">25%</text><text x="208" y="247">50%</text><text x="288" y="247">75%</text><text x="368" y="247">100%</text>
+      <text x="208" y="267">长请求占比</text>
+    </g>
+    <path d="M48 190L368 30" stroke="#225b9b" stroke-width="2.5" fill="none"/>
+    <path d="M48 198L368 78" stroke="#a14412" stroke-width="2.5" fill="none"/>
+    <g stroke-dasharray="4 3" fill="none" stroke-width="1.4">
+      <path id="mix-old-guide" stroke="#225b9b"/>
+      <path id="mix-new-guide" stroke="#a14412"/>
+    </g>
+    <circle id="mix-old-dot" r="5" fill="#225b9b" stroke="white" stroke-width="1.5"/>
+    <rect id="mix-new-dot" width="10" height="10" fill="#a14412" stroke="white" stroke-width="1.5"/>
+  </svg>
+  <div style="display:grid;gap:.5rem;margin-top:.85rem;font-variant-numeric:tabular-nums">
+    <span id="mix-old" style="color:#225b9b"></span>
+    <span id="mix-new" style="color:#923807"></span>
+    <strong id="mix-result" role="status" style="color:var(--hero)"></strong>
+    <button id="mix-reset" type="button" style="justify-self:start;cursor:pointer;background:white;padding:.45rem .8rem;font:inherit;border-radius:5px;border:1px solid #95afbf;color:var(--hero)">恢复两份原始报表</button>
+  </div>
+</div>
+<script>
+(function () {
+  const el = id => document.getElementById('mix-' + id);
+  const share = el('share'), tied = el('tied');
+  function mark(version, count, ms) {
+    const x = 48 + 3.2 * count, y = 230 - 0.4 * ms;
+    const old = version === 'old';
+    const point = el(version + '-dot');
+    point.setAttribute(old ? 'cx' : 'x', old ? x : x - 5);
+    point.setAttribute(old ? 'cy' : 'y', old ? y : y - 5);
+    el(version + '-guide').setAttribute('d', 'M48 ' + y + 'H' + x + 'V230');
+    el(version).textContent = (old ? '● 旧版' : '■ 新版') + '　长请求 ' + count + '%，平均 ' + ms + ' 毫秒';
+  }
+  function update() {
+    const n = Number(share.value), m = tied.checked ? n : 10;
+    const before = (100 * (100-m) + 500 * m) / 100;
+    const after = (80 * (100-n) + 380 * n) / 100;
+    el('long').textContent = n;
+    mark('old',m,before);
+    mark('new',n,after);
+    const result = after === before ? '两版平均耗时相等' :
+      '新版平均' + (after > before ? '多用 ' : '少用 ') + Math.abs(after-before) + ' 毫秒';
+    el('result').textContent = result;
+    el('caption').textContent = el('old').textContent + '。' + el('new').textContent + '。' + result;
+    share.setAttribute('aria-valuetext', n + '%，' + result);
+  }
+  share.addEventListener('input', update);
+  tied.addEventListener('change', update);
+  el('reset').addEventListener('click', () => { share.value = 70; tied.checked = false; update(); });
+  update();
+  el('lab').hidden = false;
+})();
+</script>
