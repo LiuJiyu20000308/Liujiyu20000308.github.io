@@ -1,0 +1,63 @@
+<div id="variance-lab" hidden>
+  <style>
+    #variance-lab {padding:1rem;border:1px solid var(--line);border-radius:14px;margin:1.3rem 0;font-variant-numeric:tabular-nums}
+    #variance-lab input {width:100%;margin:.8rem 0;cursor:pointer;accent-color:#167b78}
+    #variance-lab .v-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.65rem;margin:.9rem 0}
+    #variance-lab .v-grid div {background:var(--soft);border:1px solid var(--line);border-radius:.6rem;padding:.65rem}
+    #variance-lab strong {display:block;font-size:1.06rem;overflow-wrap:anywhere}
+    #variance-lab button {color:inherit;background:transparent;border:1px solid var(--line);border-radius:.5rem;padding:.3rem .65rem;cursor:pointer;font:inherit;margin:0 .25rem .35rem 0}
+    #variance-lab button:hover {text-decoration:underline}
+    #variance-lab small {display:block;line-height:1.7}
+    #variance-lab #variance-inputs {overflow-wrap:anywhere}
+  </style>
+  <label for="variance-power">共同偏移量 b = 10<sup id="variance-exp">9</sup> 微米</label>
+  <input type="range" min="0" max="16" value="9" step="1" id="variance-power">
+  <div>
+    <button type="button" data-power="9">十亿</button>
+    <button type="button" data-power="11">一千亿</button>
+    <button type="button" data-power="16">一亿亿</button>
+  </div>
+  <div aria-live="polite">
+    <small>实际存入的三个读数（微米）</small>
+    <div id="variance-inputs"></div>
+    <div class="v-grid">
+      <div>先平方再相减<strong id="variance-raw"></strong></div>
+      <div>先减均值<strong id="variance-center"></strong></div>
+      <div>先减首个读数<strong id="variance-shift"></strong></div>
+    </div>
+    <small>方差单位为微米²，显示至多 10 位有效数字。原始整数的理论方差始终为 2/3。</small>
+    <div id="variance-note"></div>
+  </div>
+  <script>
+  (function () {
+    const el = id => document.getElementById('variance-' + id);
+    const slider = el('power');
+    const avg = x => (x[0] + x[1] + x[2]) / 3;
+    const square = x => x * x;
+    const variance = x => avg(x.map(square)) - square(avg(x));
+    const show = v => String(Number(v.toPrecision(10)));
+    function update() {
+      const b = 10n ** BigInt(slider.value);
+      const x = [b - 1n, b, b + 1n].map(Number);
+      const mean = avg(x);
+      const raw = variance(x);
+      el('exp').textContent = slider.value;
+      el('inputs').textContent = x.map(a => a.toFixed(0)).join('，');
+      el('raw').textContent = show(raw);
+      el('center').textContent = show(avg(x.map(a => square(a - mean))));
+      el('shift').textContent = show(variance(x.map(a => a - x[0])));
+      el('note').textContent = x[0] === x[2] ? '输入已经合并，三个算法看到的都是同一个数。'
+        : raw < 0 ? '方差出现了负值。试着找出这个数的绝对值与平方值附近的刻度有什么关系。'
+        : raw === 0 ? '输入仍然不同，先平方的算法却报告没有波动。'
+        : '比较左边的结果与 2/3，再观察另外两种算法。';
+    }
+    slider.addEventListener('input', update);
+    el('lab').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      slider.value = btn.dataset.power;
+      update();
+    }));
+    update();
+    el('lab').hidden = false;
+  })();
+  </script>
+</div>
